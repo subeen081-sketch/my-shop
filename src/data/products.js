@@ -16,6 +16,15 @@ import w6 from '../assets/P03-warm-6.jpg'
 import w7 from '../assets/P03-warm-7.jpg'
 import w8 from '../assets/P03-warm-8.jpg'
 import w9 from '../assets/P03-warm-9.jpg'
+import n1 from '../assets/P03-neutral-1.jpg'
+import n2 from '../assets/P03-neutral-2.jpg'
+import n3 from '../assets/P03-neutral-3.jpg'
+import n4 from '../assets/P03-neutral-4.jpg'
+import n5 from '../assets/P03-neutral-5.jpg'
+import n6 from '../assets/P03-neutral-6.jpg'
+import n7 from '../assets/P03-neutral-7.jpg'
+import n8 from '../assets/P03-neutral-8.jpg'
+import n9 from '../assets/P03-neutral-9.jpg'
 
 // 추천 상품 (가상). 문구·가격은 실습용 예시
 
@@ -59,6 +68,17 @@ const WARM_COLORS = [
   '따뜻하고 깊은 칠리 레드 컬러예요.',
   '쨍하게 발색되는 탠저린 오렌지 컬러예요.',
 ]
+const NEUTRAL_COLORS = [
+  '베이지에 로즈를 살짝 더한 차분한 컬러예요.',
+  '입술 색과 자연스럽게 어우러지는 부드러운 누드 컬러예요.',
+  '장밋빛과 브라운이 어우러진 깊은 로즈우드 컬러예요.',
+  '우유를 섞은 듯 부드러운 연한 로즈 컬러예요.',
+  '맑고 은은한 블러시 누드 컬러예요.',
+  '노란빛도 푸른빛도 튀지 않는 편안한 로즈 핑크 컬러예요.',
+  '잘게 반짝이는 펄이 들어간 모카 브라운 컬러예요.',
+  '차분하게 가라앉은 로즈 레드 컬러예요.',
+  '말린 장미처럼 은은한 로즈 컬러예요.',
+]
 // 1~6번은 벨벳 매트 립스틱, 7~9번은 샤인 글로스
 const lineOf = (i) => (i < 6 ? LINES.matte : LINES.gloss)
 const detail = (i, colorSentence, toneLabel) => ({
@@ -81,19 +101,20 @@ const WARM = COOL_ITEMS.map((item, i) => ({
   name: `${i < 6 ? '벨벳 매트 립스틱' : '샤인 글로스'} ${WARM_NAMES[i]}`,
 }))
 
-// 뉴트럴 톤 9개: 너무 노랗거나 푸르지 않은 부드러운 컬러 위주로 쿨·웜에서 골라 섞음
-const pick = (list, n) => list[n - 1]
-const NEUTRAL = [
-  { ...pick(COOL_ITEMS, 2), banner: '뉴트럴 톤 1위' },
-  pick(WARM, 2),
-  pick(COOL_ITEMS, 1),
-  pick(WARM, 1),
-  pick(COOL_ITEMS, 5),
-  pick(WARM, 5),
-  pick(COOL_ITEMS, 3),
-  pick(WARM, 3),
-  pick(COOL_ITEMS, 8),
-]
+// 뉴트럴 톤 9개: 쿨 톤 이미지에서 립 색만 뉴트럴 톤(로즈 베이지·누드·로즈우드 등, 노란빛과 푸른빛 사이의 부드러운 색)으로 바꾼 이미지(P03-neutral-N)
+// 웜 톤과 같은 방식으로 같은 자리의 상품과 문구·가격은 그대로 두고 색 이름만 바꿈
+const NEUTRAL_NAMES = ['로즈 베이지', '소프트 누드', '로즈우드', '밀크 로즈', '블러시 누드', '로즈 핑크', '모카 글리터', '로즈 레드', '드라이 로즈']
+const NEUTRAL_IMAGES = [n1, n2, n3, n4, n5, n6, n7, n8, n9]
+// 쿨 톤 배너 중 뉴트럴 색과 어긋나는 것만 바꿈 (6번 '선명한 포인트', 9번 '쨍한 발색')
+const NEUTRAL_BANNERS = { 0: '뉴트럴 톤 1위', 5: '은은한 포인트', 8: '차분한 발색' }
+const NEUTRAL = COOL_ITEMS.map((item, i) => ({
+  ...item,
+  ...detail(i, NEUTRAL_COLORS[i], '뉴트럴 톤'),
+  id: `neutral-${i + 1}`,
+  image: NEUTRAL_IMAGES[i],
+  banner: NEUTRAL_BANNERS[i] ?? item.banner,
+  name: `${i < 6 ? '벨벳 매트 립스틱' : '샤인 글로스'} ${NEUTRAL_NAMES[i]}`,
+}))
 
 const BY_TONE = { cool: COOL_ITEMS, warm: WARM, neutral: NEUTRAL }
 
@@ -103,6 +124,6 @@ export function productPagesFor(tone) {
   return [list.slice(0, 6), list.slice(6)]
 }
 
-// P04: 카드에서 넘어온 상품 id(cool-1 ~ cool-9, warm-1 ~ warm-9)로 상품을 찾음. 없으면 undefined
-const ALL = [...COOL_ITEMS, ...WARM]
+// P04: 카드에서 넘어온 상품 id(cool-1~9, warm-1~9, neutral-1~9)로 상품을 찾음. 없으면 undefined
+const ALL = [...COOL_ITEMS, ...WARM, ...NEUTRAL]
 export const getProduct = (id) => ALL.find((p) => p.id === id)
